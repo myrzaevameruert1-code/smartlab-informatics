@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Web-сарапшы зертханасы</title>
+<meta name="claude:search" content="Web-сарапшы зертханасы: информатика пәні бойынша 10-сынып оқушыларына арналған қазақ тіліндегі интерактивті тренажер. Оқушы тесттен өтіп, HTML редакторында сайтты жөндейді, сайт денсаулығы шкаласы өседі, соңында нәтиже коды беріледі. Мұғалім панелі сынып кодтарынан талдау жасайды.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;800&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1b22);--ink:light-dark(#0d1b22,#eaf6f9);--sky:#00AFCA;--sky2:light-dark(#e3f7fb,#12313b);--gold:#FEC50C;--mut:light-dark(#53656c,#9fb6bd);--line:light-dark(#cfe3e8,#24444e);--ok:light-dark(#0a7a3c,#5fd38f);--bad:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Montserrat,sans-serif;line-height:1.1;margin:0}
+button,input,textarea{font:inherit;color:inherit}
+button{min-height:44px;border-radius:10px;border:2px solid var(--ink);background:var(--bg);padding:0 16px;cursor:pointer;font-weight:600}
+button.main{background:var(--ink);color:var(--bg)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--sky);color:#06262e;padding:22px 0 18px}
+header .wrap{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:end;justify-content:space-between}
+header h1{font-size:clamp(28px,5vw,46px);font-weight:800}
+header p{margin:6px 0 0;max-width:60ch}
+.who{display:flex;flex-direction:column;gap:4px;font-weight:600}
+.who input{min-height:44px;font-size:16px;border-radius:10px;border:2px solid #06262e;background:#fff;color:#06262e;padding:0 12px;width:260px;max-width:80vw}
+nav.tabs{display:flex;gap:8px;padding:14px 0;flex-wrap:wrap}
+nav.tabs button[aria-selected=true]{background:var(--gold);border-color:var(--gold);color:#1d1500}
+</style>
+<header><div class="wrap">
+ <div><h1>Web-сарапшы зертханасы</h1><p>«Web-сарапшылар»: Іле-Алатау ұлттық паркінің сайтына үш шағым түсті. Сен — сарапшысың: кодты тексеріп, сайтты жөнде. Әр қадамды тренажер өзі тексереді.</p></div>
+ <label class="who">Аты-жөнің<input id="name" placeholder="Мысалы: Мырзаева М." autocomplete="off"></label>
+</div></header>
+<div class="wrap"><nav class="tabs" role="tablist">
+ <button role="tab" id="t1" aria-selected="true">1. Жылдам тест</button>
+ <button role="tab" id="t2" aria-selected="false">2. Сайтты жөндеу</button>
+ <button role="tab" id="t3" aria-selected="false">3. Нәтиже</button>
+ <button role="tab" id="t4" aria-selected="false">Мұғалім панелі</button>
+</nav></div>
+
+<style>
+.pane[hidden]{display:none}
+.quiz{display:grid;gap:14px;padding-bottom:40px}
+.q{border:2px solid var(--line);border-radius:14px;padding:16px}
+.q h3{font-size:18px;margin-bottom:10px}
+.q .opts{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.q button{text-align:left;border-color:var(--line);font-weight:400}
+.q button.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}
+.q button.no{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,transparent)}
+.q .fb{margin:8px 0 0;color:var(--mut);min-height:1.5em}
+code{font-family:"JetBrains Mono",monospace;font-size:.92em}
+.score{font-family:Montserrat;font-weight:800;font-size:22px}
+</style>
+<section class="pane wrap" id="p1">
+ <p class="score" id="qs">Тест: 0 / 6</p>
+ <div class="quiz" id="quiz"></div>
+</section>
+
+<style>
+.lab{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;padding-bottom:16px}
+@media(max-width:900px){.lab{grid-template-columns:minmax(0,1fr)}}
+.box{border:2px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.box h3{font-size:15px;padding:10px 14px;background:var(--sky2);border-bottom:2px solid var(--line)}
+textarea#code{border:0;resize:vertical;min-height:460px;padding:14px;font:14px/1.5 "JetBrains Mono",monospace;background:var(--bg);tab-size:2}
+iframe{border:0;width:100%;min-height:460px;background:#fff;flex:1}
+.tasks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin:0 0 16px}
+.lv{border-radius:14px;padding:14px 16px;background:var(--sky2)}
+.lv b{font-family:Montserrat}
+.lv ol{margin:6px 0 0;padding-left:20px}
+.lib{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 16px}
+.lib code{background:var(--sky2);padding:6px 10px;border-radius:8px}
+.lib label{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:2px dashed var(--line);border-radius:10px;cursor:pointer}
+.lib input{position:absolute;opacity:0;width:1px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 16px}
+.check{list-style:none;padding:0;margin:0 0 40px;display:grid;gap:8px}
+.check li{display:grid;grid-template-columns:36px minmax(0,1fr);gap:10px;align-items:start;border:2px solid var(--line);border-radius:12px;padding:10px 12px}
+.check li .m{font-weight:800;font-size:20px;text-align:center}
+.check li.y{border-color:var(--ok)}.check li.y .m{color:var(--ok)}
+.check li.n .m{color:var(--bad)}
+.check small{display:block;color:var(--mut)}
+</style>
+<section class="pane wrap" id="p2" hidden>
+<style>
+.health{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px 24px;align-items:center;background:var(--sky2);border-radius:16px;padding:16px;margin:0 0 16px}
+.ring{--p:0;width:120px;height:120px;border-radius:50%;background:conic-gradient(var(--hc,#b3261e) calc(var(--p)*1%),color-mix(in srgb,var(--ink) 12%,transparent) 0);display:grid;place-items:center}
+.ring b{width:92px;height:92px;border-radius:50%;background:var(--sky2);display:grid;place-items:center;font:800 26px Montserrat}
+.cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px}
+.cmp div{border-radius:12px;padding:10px 12px;border:2px solid var(--bad);background:color-mix(in srgb,var(--bad) 10%,transparent);transition:all .4s}
+.cmp div.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}
+.cmp small{display:block;color:var(--mut)}
+@media(max-width:560px){.health{grid-template-columns:minmax(0,1fr)}.ring{margin:auto}}
+</style>
+ <div class="health" aria-live="polite">
+  <div class="ring" id="ring"><b id="hp">0%</b></div>
+  <div><h3 style="font-size:18px;margin-bottom:8px">Сайт денсаулығы</h3><div class="cmp" id="cmp"></div></div>
+ </div>
+ <div class="tasks">
+  <div class="lv"><b>A деңгей (бәріне міндетті)</b><ol><li><code>&lt;img&gt;</code> арқылы <code>tau.svg</code> суретін қос, <code>alt</code> жаз.</li><li><code>&lt;audio controls&gt;</code> арқылы <code>melody.mp3</code> қос.</li><li><code>&lt;video controls&gt;</code> арқылы <code>clip.mp4</code> қос.</li></ol></div>
+  <div class="lv"><b>B деңгей</b><ol><li>Мәзірге бет ішіндегі сілтемелер жаса: <code>href="#zan"</code> және сәйкес <code>id="zan"</code>.</li><li>adilet.zan.kz сайтына сыртқы сілтеме қос, жаңа қойындыда ашылсын.</li></ol></div>
+  <div class="lv"><b>C деңгей</b><ol><li>Әр медиа астына «Дереккөз:» жолын жаз және лицензияны көрсет (CC0, CC BY).</li><li>Өз суретіңді немесе дыбысыңды қосып көр: төмендегі «Өз файлың» батырмасы.</li></ol></div>
+ </div>
+ <div class="lib"><span>Медиа кітапхана:</span><code>tau.svg</code><code>melody.mp3</code><code>clip.mp4</code><label>+ Өз файлың<input type="file" id="own" accept="image/*,audio/*,video/*" multiple></label><span id="ownl"></span></div>
+ <div class="bar"><button class="main" id="run">Тексеру және көрсету</button><button id="reset">Бастапқы кодқа қайту</button></div>
+ <div class="lab">
+  <div class="box"><h3>HTML коды</h3><textarea id="code" spellcheck="false" aria-label="HTML коды"></textarea></div>
+  <div class="box"><h3>Нәтиже (браузер)</h3><iframe id="view" title="Web-беттің алдын ала көрінісі" sandbox="allow-popups allow-popups-to-escape-sandbox"></iframe></div>
+ </div>
+ <p class="score" id="ps">Сараптама: 0 / 6</p>
+ <ul class="check" id="check"></ul>
+</section>
+
+<style>
+.res{padding:8px 0 48px;display:grid;gap:16px;max-width:820px}
+.cert{position:relative;border:3px solid var(--ink);border-radius:20px;padding:22px;background:linear-gradient(135deg,var(--sky2),var(--bg))}
+.cert h2{font-size:clamp(22px,4vw,32px);font-weight:800}
+.cert .lv{display:inline-block;margin:10px 0;padding:6px 14px;border-radius:999px;background:var(--gold);color:#1d1500;font:800 18px Montserrat}
+.stamps{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin:12px 0}
+.stamp{border:2px dashed var(--line);border-radius:12px;padding:10px;text-align:center;font-size:13px;color:var(--mut)}
+.stamp.on{border:3px solid var(--sky);color:var(--ink);transform:rotate(-3deg);background:color-mix(in srgb,var(--sky) 15%,transparent)}
+.stamp b{display:block;font:800 22px Montserrat}
+.kv{display:flex;flex-wrap:wrap;gap:8px 20px;font-weight:600}
+.http{display:grid;gap:8px}
+.http button{text-align:left;font-weight:400;border-color:var(--line)}
+.http button[aria-pressed=true]{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 25%,transparent)}
+#code2{font-family:"JetBrains Mono",monospace;background:var(--sky2);border-radius:12px;padding:12px;overflow-wrap:anywhere}
+</style>
+<section class="pane wrap" id="p3" hidden><div class="res">
+ <h2>Сабақтан кейінгі күйің қандай?</h2>
+ <div class="http" id="http"></div>
+ <div class="cert">
+  <h2>Менің нәтижем</h2>
+  <div class="kv"><span id="cn">—</span><span id="cd"></span></div>
+  <div class="kv"><span>Тест: <b id="r1">0/6</b></span><span>Сайтты жөндеу: <b id="r2">0/6</b></span><span>Рефлексия: <b id="rh">—</b></span></div>
+  <p style="margin:12px 0 6px">Нәтиже коды (мұғалімге жібер):</p>
+  <div id="code2"></div>
+ </div>
+ <div class="bar"><button class="main" id="copy">Кодты көшіру</button><span id="cmsg" aria-live="polite"></span></div>
+</div></section>
+
+<style>
+.tp{padding:8px 0 48px;display:grid;gap:16px}
+.tp textarea{width:100%;min-height:120px;border:2px solid var(--line);border-radius:12px;padding:12px;font:14px/1.5 "JetBrains Mono",monospace;background:var(--bg)}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px}
+.card{border:2px solid var(--line);border-radius:14px;padding:14px}
+.card h3{font-size:16px;margin-bottom:10px}
+.brow{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,2fr) 44px;gap:8px;align-items:center;font-size:14px;margin:6px 0}
+.bt{height:14px;border-radius:7px;background:color-mix(in srgb,var(--ink) 10%,transparent);overflow:hidden}
+.bt i{display:block;height:100%;background:var(--sky)}
+.bt i.lo{background:var(--bad)}
+table.cl{border-collapse:collapse;width:100%;font-size:14px}
+.cl th,.cl td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left}
+.cl td.y{color:var(--ok);font-weight:800}.cl td.n{color:var(--bad);font-weight:800}
+.big2{font:800 34px Montserrat}
+</style>
+<section class="pane wrap" id="p4" hidden><div class="tp">
+ <p>Оқушылардың сарапшы кодтарын осында қойыңыз (чаттан, Google Формадан — кез келген мәтінмен бірге). Платформа кодтарды тексеріп, сынып бойынша талдау жасайды. Деректер ешқайда жіберілмейді.</p>
+ <textarea id="codes" aria-label="Оқушылар кодтары" placeholder="WS.…"></textarea>
+ <div class="bar"><button class="main" id="an">Талдау</button><button id="demo">Үлгі деректер</button></div>
+ <div id="rep"></div>
+</div></section>
+
+<script>
+{
+const B64={"tau.svg":["image/svg+xml",btoa(unescape(encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360"><rect width="640" height="360" fill="#00AFCA"/><circle cx="500" cy="90" r="46" fill="#FEC50C"/><path d="M0 300 140 130 230 230 330 90 450 250 520 180 640 290V360H0Z" fill="#0b5d6e"/><path d="M140 130 175 172 150 168 118 156ZM330 90 372 148 340 140 300 135Z" fill="#fff"/><text x="24" y="44" font-family="sans-serif" font-size="26" fill="#06262e" font-weight="700">Іле Алатауы</text></svg>`)))],
+"melody.mp3":["audio/mpeg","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"],"clip.mp4":["video/mp4","AAAAIGZ0eXBpc29tAAACAGlzb21pc28yYXZjMW1wNDEAAAeabW9vdgAAAGxtdmhkAAAAAAAAAAAAAAAAAAAD6AAAD6AAAQAAAQAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAABsR0cmFrAAAAXHRraGQAAAADAAAAAAAAAAAAAAABAAAAAAAAD6AAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAUAAAAC0AAAAAAAkZWR0cwAAABxlbHN0AAAAAAAAAAEAAA+gAAAEAAABAAAAAAY8bWRpYQAAACBtZGhkAAAAAAAAAAAAAAAAAAAyAAAAyABVxAAAAAAALWhkbHIAAAAAAAAAAHZpZGUAAAAAAAAAAAAAAABWaWRlb0hhbmRsZXIAAAAF521pbmYAAAAUdm1oZAAAAAEAAAAAAAAAAAAAACRkaW5mAAAAHGRyZWYAAAAAAAAAAQAAAAx1cmwgAAAAAQAABadzdGJsAAAAv3N0c2QAAAAAAAAAAQAAAK9hdmMxAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAUAAtABIAAAASAAAAAAAAAABFUxhdmM2MC4zMS4xMDIgbGlieDI2NAAAAAAAAAAAAAAAGP//AAAANWF2Y0MBZAAM/+EAGmdkAAys2UFBn58BEAAAAwAQAAADAyDxQplgAQAEaO+8sP34+AAAAAAQcGFzcAAAAAEAAAABAAAAFGJ0cnQAAAAAAAAlBgAAJQYAAAAYc3R0cwAAAAAAAAABAAAAZAAAAgAAAAAUc3RzcwAAAAAAAAABAAAAAQAAAuBjdHRzAAAAAAAAAFoAAAABAAAEAAAAAAEAAAoAAAAAAQAABAAAAAABAAAAAAAAAAEAAAIAAAAAAQAABAAAAAABAAAGAAAAAAEAAAIAAAAAAQAACAAAAAACAAACAAAAAAEAAAYAAAAAAQAAAgAAAAABAAAGAAAAAAEAAAIAAAAAAQAACAAAAAACAAACAAAAAAEAAAYAAAAAAQAAAgAAAAABAAAEAAAAAAEAAAoAAAAAAQAABAAAAAABAAAAAAAAAAEAAAIAAAAAAQAABAAAAAABAAAGAAAAAAEAAAIAAAAAAQAACAAAAAACAAACAAAAAAEAAAYAAAAAAQAAAgAAAAABAAAGAAAAAAEAAAIAAAAAAQAACAAAAAACAAACAAAAAAEAAAYAAAAAAQAAAgAAAAABAAAEAAAAAAEAAAoAAAAAAQAABAAAAAABAAAAAAAAAAEAAAIAAAAAAQAABAAAAAABAAAGAAAAAAEAAAIAAAAAAQAACAAAAAACAAACAAAAAAEAAAYAAAAAAQAAAgAAAAABAAAGAAAAAAEAAAIAAAAAAQAACAAAAAACAAACAAAAAAEAAAYAAAAAAQAAAgAAAAABAAAEAAAAAAEAAAoAAAAAAQAABAAAAAABAAAAAAAAAAEAAAIAAAAAAQAABAAAAAABAAAGAAAAAAEAAAIAAAAAAQAACAAAAAACAAACAAAAAAEAAAYAAAAAAQAAAgAAAAABAAAGAAAAAAEAAAIAAAAAAQAACAAAAAACAAACAAAAAAEAAAYAAAAAAQAAAgAAAAABAAAEAAAAAAEAAAoAAAAAAQAABAAAAAABAAAAAAAAAAEAAAIAAAAAAQAABAAAAAABAAAGAAAAAAEAAAIAAAAAAQAACAAAAAACAAACAAAAAAEAAAYAAAAAAQAAAgAAAAABAAAKAAAAAAEAAAQAAAAAAQAAAAAAAAABAAACAAAAAAEAAAgAAAAAAgAAAgAAAAAcc3RzYwAAAAAAAAABAAAAAQAAAGQAAAABAAABpHN0c3oAAAAAAAAAAAAAAGQAAANhAAAARgAAACwAAAAnAAAAJwAAACQAAAAlAAAALAAAACQAAAAhAAAAHwAAACUAAAAnAAAAJAAAACwAAAAkAAAAIQAAADEAAAAlAAAAJwAAACMAAAAlAAAAIQAAACcAAAAxAAAAJAAAACUAAAAsAAAAJAAAACEAAAAfAAAAJQAAACcAAAAkAAAALAAAACQAAAAhAAAAMQAAACUAAAAnAAAAIwAAACUAAAAiAAAAJwAAADEAAAAkAAAAJQAAACwAAAAkAAAAIQAAAB8AAAAlAAAAJwAAACQAAAAsAAAAJAAAACEAAAAxAAAAJQAAACcAAAAjAAAAJQAAACIAAAAnAAAAMQAAACQAAAAlAAAALAAAACQAAAAhAAAAHwAAACUAAAAnAAAAJAAAACwAAAAkAAAAIQAAADEAAAAlAAAAJwAAACMAAAAlAAAAIgAAACcAAAAxAAAAJAAAACUAAAAsAAAAJAAAACEAAAAfAAAAJQAAACcAAABfAAAAIgAAACwAAAAeAAAAOQAAADAAAAAmAAAAFHN0Y28AAAAAAAAAAQAAB8oAAABidWR0YQAAAFptZXRhAAAAAAAAACFoZGxyAAAAAAAAAABtZGlyYXBwbAAAAAAAAAAAAAAAAC1pbHN0AAAAJal0b28AAAAdZGF0YQAAAAEAAAAATGF2ZjYwLjE2LjEwMAAAAAhmcmVlAAASi21kYXQAAAK4BgX//7TcRem95tlIt5Ys2CDZI+7veDI2NCAtIGNvcmUgMTY0IHIzMTA4IDMxZTE5ZjkgLSBILjI2NC9NUEVHLTQgQVZDIGNvZGVjIC0gQ29weWxlZnQgMjAwMy0yMDIzIC0gaHR0cDovL3d3dy52aWRlb2xhbi5vcmcveDI2NC5odG1sIC0gb3B0aW9uczogY2FiYWM9MSByZWY9MSBkZWJsb2NrPTE6MDowIGFuYWx5c2U9MHgzOjB4MyBtZT1oZXggc3VibWU9MiBwc3k9MSBwc3lfcmQ9MS4wMDowLjAwIG1peGVkX3JlZj0wIG1lX3JhbmdlPTE2IGNocm9tYV9tZT0xIHRyZWxsaXM9MCA4eDhkY3Q9MSBjcW09MCBkZWFkem9uZT0yMSwxMSBmYXN0X3Bza2lwPTEgY2hyb21hX3FwX29mZnNldD0wIHRocmVhZHM9MyBsb29rYWhlYWRfdGhyZWFkcz0xIHNsaWNlZF90aHJlYWRzPTAgbnI9MCBkZWNpbWF0ZT0xIGludGVybGFjZWQ9MCBibHVyYXlfY29tcGF0PTAgc3RpdGNoYWJsZT0xIGNvbnN0cmFpbmVkX2ludHJhPTAgYmZyYW1lcz0zIGJfcHlyYW1pZD0yIGJfYWRhcHQ9MSBiX2JpYXM9MCBkaXJlY3Q9MSB3ZWlnaHRiPTEgb3Blbl9nb3A9MCB3ZWlnaHRwPTEga2V5aW50PTI1MCBrZXlpbnRfbWluPTI1IHNjZW5lY3V0PTQwIGludHJhX3JlZnJlc2g9MCByY19sb29rYWhlYWQ9MTAgcmM9Y3JmIG1idHJlZT0xIGNyZj0zMC4wIHFjb21wPTAuNjAgcXBtaW49MCBxcG1heD02OSBxcHN0ZXA9NCBpcF9yYXRpbz0xLjQwIGFxPTE6MS4wMACAAAAAoWWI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"]};
+const urls={};
+for(const[k,[t,d]] of Object.entries(B64))urls[k]=`data:${t};base64,${d}`;
+const $=id=>document.getElementById(id);
+let st={};try{st=JSON.parse(localStorage.getItem("medialab")||"{}")}catch(e){}
+const save=()=>{try{localStorage.setItem("medialab",JSON.stringify(st))}catch(e){}};
+$("name").value=st.name||"";$("name").oninput=e=>{st.name=e.target.value;save();out()};
+
+const tabs=["t1","t2","t3","t4"];
+const show=i=>tabs.forEach((t,j)=>{$(t).setAttribute("aria-selected",i==j);$("p"+(j+1)).hidden=i!=j;if(i==2)out()});
+tabs.forEach((t,i)=>$(t).onclick=()=>show(i));
+
+const Q=[
+["Web-бетке суретті қай тег қосады?",["&lt;img&gt;","&lt;image&gt;","&lt;picture-src&gt;","&lt;src&gt;"],0,"<code>&lt;img src=\"...\" alt=\"...\"&gt;</code> — жабылмайтын тег."],
+["<code>alt</code> атрибуты не үшін керек?",["Сурет жүктелмесе немесе экраннан оқу бағдарламасы үшін мәтін береді","Суреттің өлшемін береді","Суретті ортаға жылжытады","Суретті сілтемеге айналдырады"],0,"alt — суреттің мәтіндік сипаттамасы. Нашар көретін адамдар үшін маңызды."],
+["<code>&lt;audio&gt;</code> тегінде ойнату панелін қай атрибут шығарады?",["play","controls","panel","autoplay"],1,"controls атрибуты ойнату, кідірту, дыбыс деңгейі батырмаларын көрсетеді."],
+["Сілтемені жаңа қойындыда ашу үшін:",["href=\"new\"","rel=\"tab\"","target=\"_blank\"","open=\"new\""],2,"target=\"_blank\" сілтемені жаңа қойындыда ашады."],
+["Бет ішіндегі «Заң» бөліміне өту сілтемесі қайсы?",["&lt;a href=\"zan\"&gt; және &lt;section id=\"zan\"&gt;","&lt;a href=\"#zan\"&gt; және &lt;section id=\"zan\"&gt;","&lt;a id=\"#zan\"&gt;","&lt;a href=\"zan.html#\"&gt;"],1,"# белгісі осы беттегі id-ге апарады."],
+["Интернеттен алынған суретті сайтқа қоярда не істеу керек?",["Кез келген суретті еркін қоюға болады","Тек файл атын өзгерту жеткілікті","Лицензиясын тексеріп, авторы мен дереккөзін көрсету","Суретті кішірейтсе болды"],2,"Авторлық құқық заңмен қорғалады. CC0 немесе CC BY лицензиялы файлдарды таңда, дереккөзін жаз."]];
+st.qa=st.qa||{};
+const qs=()=>{const n=Object.entries(st.qa).filter(([i,a])=>Q[i][2]==a).length;$("qs").textContent=`Тест: ${n} / ${Q.length}`;return n};
+$("quiz").innerHTML=Q.map((q,i)=>`<div class="q"><h3>${i+1}. ${q[0]}</h3><div class="opts">${q[1].map((o,j)=>`<button data-q="${i}" data-a="${j}">${o}</button>`).join("")}</div><p class="fb" id="fb${i}"></p></div>`).join("");
+const paint=i=>{const a=st.qa[i];if(a==null)return;document.querySelectorAll(`[data-q="${i}"]`).forEach(b=>{b.className="";b.disabled=true;if(+b.dataset.a==Q[i][2])b.className="ok";else if(+b.dataset.a==a)b.className="no"});$("fb"+i).innerHTML=(a==Q[i][2]?"Дұрыс. ":"Қате. ")+Q[i][3]};
+document.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>{const i=b.dataset.q;if(st.qa[i]!=null)return;st.qa[i]=+b.dataset.a;save();paint(i);qs()});
+Q.forEach((_,i)=>paint(i));qs();
+
+const START=`<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="utf-8">
+  <title>Іле-Алатау ұлттық паркі</title>
+</head>
+<body>
+  <h1>Іле-Алатау ұлттық паркі</h1>
+  <!-- ШАҒЫМДАР: 1) суретте alt жоқ  2) бейне ойнамайды  3) автор мен лицензия көрсетілмеген -->
+
+  <!-- B деңгей: мәзір. href="#..." сілтемелерін жаз -->
+  <nav>
+    <a href="">Табиғат</a> |
+    <a href="">Заң</a>
+  </nav>
+
+  <section id="tabigat">
+    <h2>Табиғат</h2>
+    <!-- A деңгей: tau.svg суретін қос, alt жаз -->
+
+    <!-- A деңгей: melody.mp3 дыбысын қос -->
+
+    <!-- A деңгей: clip.mp4 бейнесін қос -->
+
+  </section>
+
+  <section>
+    <h2>Заң</h2>
+    <p>Сайттағы әр сурет, дыбыс пен бейненің авторы бар. Авторлық құқықты заң қорғайды.</p>
+    <!-- B деңгей: adilet.zan.kz сайтына сыртқы сілтеме, жаңа қойындыда -->
+
+  </section>
+</body>
+</html>`;
+const code=$("code");code.value=st.code||START;
+code.oninput=()=>{st.code=code.value;save()};
+code.onkeydown=e=>{if(e.key=="Tab"){e.preventDefault();const s=code.selectionStart;code.setRangeText("  ",s,code.selectionEnd,"end");st.code=code.value;save()}};
+$("reset").onclick=()=>{code.value=START;st.code=START;save();run()};
+$("own").onchange=e=>{const n=[];for(const f of e.target.files){n.push(f.name);const r=new FileReader();r.onload=()=>{urls[f.name]=r.result;run()};r.readAsDataURL(f)}$("ownl").textContent=n.length?"Қосылды: "+n.join(", ")+". Кодта осы атауды src ішіне жаз.":""};
+
+const C=[
+["Сурет қосылған: &lt;img&gt; тегінде src және alt бар",d=>[...d.querySelectorAll("img")].some(i=>i.getAttribute("src")&&(i.getAttribute("alt")||"").trim()),"Үлгі: &lt;img src=\"tau.svg\" alt=\"Іле Алатауы\" width=\"320\"&gt;"],
+["Дыбыс қосылған: &lt;audio&gt; тегінде controls және файл бар",d=>[...d.querySelectorAll("audio")].some(a=>a.hasAttribute("controls")&&(a.getAttribute("src")||a.querySelector("source[src]"))),"Үлгі: &lt;audio src=\"melody.mp3\" controls&gt;&lt;/audio&gt;"],
+["Бейне қосылған: &lt;video&gt; тегінде controls және файл бар",d=>[...d.querySelectorAll("video")].some(a=>a.hasAttribute("controls")&&(a.getAttribute("src")||a.querySelector("source[src]"))),"Үлгі: &lt;video src=\"clip.mp4\" controls width=\"320\"&gt;&lt;/video&gt;"],
+["Бет ішіндегі навигация: href=\"#...\" сілтемесі бар беттегі id-ге апарады",d=>{const a=[...d.querySelectorAll('a[href^="#"]')].map(a=>a.getAttribute("href").slice(1)).filter(Boolean);return a.length>=2&&a.every(id=>d.getElementById(id))},"Мәзірдегі екі сілтеме де жұмыс істеуі керек: href=\"#zan\" болса, &lt;section id=\"zan\"&gt; болуы тиіс."],
+["Сыртқы сілтеме: http(s) мекенжайы бар және жаңа қойындыда ашылады",d=>[...d.querySelectorAll("a[href]")].some(a=>/^https?:\/\//.test(a.getAttribute("href"))&&a.getAttribute("target")=="_blank"),"Үлгі: &lt;a href=\"https://adilet.zan.kz\" target=\"_blank\"&gt;Әділет&lt;/a&gt;"],
+["Заң мен тәртіп: «Дереккөз» және лицензия (CC0, CC BY) көрсетілген",d=>{const t=d.body?d.body.textContent:"";return /дереккөз/i.test(t)&&/(CC0|CC BY|лицензия)/i.test(t)},"Медиа астына жаз: Дереккөз: мұғалім кітапханасы, лицензия CC0."]];
+const run=()=>{
+ const src=code.value;
+ const d=new DOMParser().parseFromString(src,"text/html");
+ const res=C.map(c=>{try{return !!c[1](d)}catch(e){return false}});
+ const n=res.filter(Boolean).length;st.proj=n;save();
+ $("ps").textContent=`Сараптама: ${n} / ${C.length}`+(n==6?" — САРАПТАМА ҚОРЫТЫНДЫСЫ: САЙТ ТАЛАПҚА САЙ!":n>=5?" — сабақ мақсатына жеттің, бір ақау қалды":" — сайтта әлі ақаулар бар, кеңестерді оқы");
+ const hp=Math.round(n/6*100);$("hp").textContent=hp+"%";$("ring").style.setProperty("--p",hp);$("ring").style.setProperty("--hc",hp==100?"var(--ok)":hp>=50?"#e0a100":"var(--bad)");
+ const CM=[["1-шағым: «Сурет „сурет“ деп қана оқылады»",0,"alt атрибуты"],["2-шағым: «Бейне ойнамайды»",2,"controls атрибуты"],["3-шағым: «Автор көрсетілмеген»",5,"дереккөз пен лицензия"]];
+ $("cmp").innerHTML=CM.map(c=>`<div class="${res[c[1]]?"ok":""}">${res[c[1]]?"✓ Шешілді":"✗ Ашық"}<small>${c[0]} — ${c[2]}</small></div>`).join("");
+ st.cr=res.map(Number);save();
+ $("check").innerHTML=C.map((c,i)=>`<li class="${res[i]?"y":"n"}"><span class="m">${res[i]?"✓":"✗"}</span><span>${c[0]}${res[i]?"":`<small>${c[2]}</small>`}</span></li>`).join("");
+ let html=src;for(const[k,u] of Object.entries(urls)){html=html.split(`"${k}"`).join(`"${u}"`).split(`'${k}'`).join(`'${u}'`)}
+ $("view").srcdoc=html;
+};
+$("run").onclick=run;run();
+
+const H=[["200 OK","Бәрі түсінікті, өзім жасай аламын"],["301 Moved","Түсіндім, бірақ үлгіге қарап жасаймын"],["404 Not Found","Бір нәрсе түсініксіз қалды"],["500 Error","Көп нәрсе түсініксіз, көмек керек"]];
+$("http").innerHTML=H.map((h,i)=>`<button data-h="${i}" aria-pressed="${st.h==i}"><b>${h[0]}</b> — ${h[1]}</button>`).join("");
+document.querySelectorAll("[data-h]").forEach(b=>b.onclick=()=>{st.h=+b.dataset.h;save();document.querySelectorAll("[data-h]").forEach(x=>x.setAttribute("aria-pressed",x==b));out()});
+const SN=["img + alt","audio","video","навигация","сыртқы сілтеме","дереккөз"];
+const lvl=(q,p)=>p==6&&q>=5?"Бас сарапшы":p>=5?"Сарапшы":"Стажер";
+const fnv=s=>{let h=2166136261;for(const c of s){h^=c.codePointAt(0);h=Math.imul(h,16777619)>>>0}return h.toString(36)};
+const b64=s=>btoa(unescape(encodeURIComponent(s))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+const unb64=s=>decodeURIComponent(escape(atob(s.replace(/-/g,"+").replace(/_/g,"/"))));
+const enc=()=>{const d=new Date();const tm=d.getHours()*60+d.getMinutes();
+ const q=Q.map((_,i)=>st.qa[i]==null?4:st.qa[i]).join("");const c=(st.cr||[0,0,0,0,0,0]).join("");
+ const dig="1"+q+c+(st.h==null?4:st.h)+String(tm).padStart(4,"0");
+ const nm=b64((st.name||"").trim()||"—");const data=BigInt(dig).toString(36);
+ return `WS.${nm}.${data}.${fnv(nm+"|"+data+"|zertkhana")}`};
+const dec=code=>{const[,nm,data,ch]=code.split(".");if(fnv(nm+"|"+data+"|zertkhana")!==ch)return null;
+ let dig;try{dig=[...data].reduce((a,c)=>a*36n+BigInt(parseInt(c,36)),0n).toString()}catch(e){return null}
+ if(dig.length!==18)return null;const q=[...dig.slice(1,7)].map(Number),c=[...dig.slice(7,13)].map(Number),h=+dig[13],tm=+dig.slice(14);
+ let name;try{name=unb64(nm)}catch(e){return null}
+ return{name,q,c,h,tm,qs:q.filter((a,i)=>a==Q[i][2]).length,ps:c.reduce((a,b)=>a+b,0)}};
+const out=()=>{const q=qs(),p=st.proj||0;$("r1").textContent=q+"/6";$("r2").textContent=p+"/6";$("rh").textContent=st.h!=null?H[st.h][0]:"—";
+ $("cn").textContent=(st.name||"").trim()||"Аты-жөніңді жоғарыда жаз";$("cd").textContent=new Date().toLocaleDateString("kk-KZ");
+ $("code2").textContent=enc()};
+$("copy").onclick=async()=>{out();try{await navigator.clipboard.writeText($("code2").textContent);$("cmsg").textContent="Көшірілді"}catch(e){const r=document.createRange();r.selectNodeContents($("code2"));const s=getSelection();s.removeAllRanges();s.addRange(r);$("cmsg").textContent="Код белгіленді: Ctrl+C басыңыз"}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const bar=(l,v,n,nc)=>{const p=n?Math.round(v/n*100):0;return `<div class="brow"><span>${l}</span><span class="bt"><i class="${p<60&&!nc?"lo":""}" style="width:${p}%"></i></span><b>${p}%</b></div>`};
+const analyze=()=>{const raw=$("codes").value.match(/WS\.[A-Za-z0-9_-]+\.[0-9a-z]+\.[0-9a-z]+/g)||[];
+ const seen=new Map();let bad=0;for(const c of raw){const r=dec(c);if(!r){bad++;continue}seen.set(r.name,r)}
+ const R=[...seen.values()],n=R.length;if(!n){$("rep").innerHTML=`<p>Жарамды код табылмады${bad?` (${bad} код тексеруден өтпеді)`:""}.</p>`;return}
+ const avg=a=>(a.reduce((x,y)=>x+y,0)/n).toFixed(1);
+ const help=R.filter(r=>r.ps<5||r.h==2||r.h==3);
+ $("rep").innerHTML=`<div class="sum">
+ <div class="card"><h3>Сынып</h3><div class="big2">${n} оқушы</div><p>Орташа: тест ${avg(R.map(r=>r.qs))}/6, жоба ${avg(R.map(r=>r.ps))}/6${bad?`<br>Жарамсыз код: ${bad}`:""}</p><p>Сабақ мақсатына жеткендер (жоба 5/6 және жоғары): <b>${R.filter(r=>r.ps>=5).length}</b></p></div>
+ <div class="card"><h3>Жоба критерийлері (орындаған оқушылар)</h3>${SN.map((s,i)=>bar(s,R.filter(r=>r.c[i]).length,n)).join("")}</div>
+ <div class="card"><h3>Тест сұрақтары (дұрыс жауап)</h3>${Q.map((q,i)=>bar((i+1)+"-сұрақ",R.filter(r=>r.q[i]==q[2]).length,n)).join("")}</div>
+ <div class="card"><h3>Рефлексия</h3>${H.map((h,i)=>bar(h[0],R.filter(r=>r.h==i).length,n,1)).join("")}<p><b>Қолдау тобы (келесі сабақ):</b> ${help.length?help.map(r=>esc(r.name)).join(", "):"жоқ"}</p></div>
+ </div>
+ <div style="overflow-x:auto;margin-top:16px"><table class="cl"><thead><tr><th>Оқушы</th><th>Тест</th>${SN.map(s=>`<th>${s}</th>`).join("")}<th>Рефл.</th><th>Уақыт</th></tr></thead><tbody>${R.sort((a,b)=>a.name.localeCompare(b.name,"kk")).map(r=>`<tr><td>${esc(r.name)}</td><td>${r.qs}/6</td>${r.c.map(x=>`<td class="${x?"y":"n"}">${x?"✓":"✗"}</td>`).join("")}<td>${r.h<4?H[r.h][0]:"—"}</td><td>${Math.floor(r.tm/60)}:${String(r.tm%60).padStart(2,"0")}</td></tr>`).join("")}</tbody></table></div>`};
+$("an").onclick=analyze;
+$("demo").onclick=()=>{const names=["Айгерім С.","Данияр Т.","Алия М.","Ерлан Қ.","Томирис Б.","Нұрсұлтан А.","Жансая Е.","Әлихан Ж."];const keep=JSON.stringify(st);
+ const codes=names.map((nm,k)=>{st.name=nm;st.qa={};Q.forEach((q,i)=>st.qa[i]=(k+i)%5==0?(q[2]+1)%4:q[2]);st.cr=[1,1,k%3?1:0,k%4?1:0,k%2?1:0,k%5?1:0];st.h=k%4==3?2:k%5==4?3:k%2;return enc()});
+ Object.assign(st,JSON.parse(keep));for(const k of Object.keys(st))if(!(k in JSON.parse(keep)))delete st[k];
+ $("codes").value="Үлгі деректер:\n"+codes.join("\n");analyze()};
+out();
+}
+</script>
+</body>
+</html>
